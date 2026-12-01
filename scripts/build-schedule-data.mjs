@@ -3,6 +3,7 @@ import Workbook from "exceljs/lib/doc/workbook.js";
 import fs from "node:fs/promises";
 import os from "node:os";
 import path from "node:path";
+import { pathToFileURL } from "node:url";
 import officialHolidayData from "../src/data/official-holidays.json" with { type: "json" };
 
 const EMPLOYEE_START = 6;
@@ -431,12 +432,32 @@ async function build() {
 
   const workbook = await loadWorkbookFile(workbookPath);
 
+  const data = await parseScheduleWorkbook(workbook);
+  const payload = {
+    generatedAt: workbookStats.mtime.toISOString(),
+    sourceGeneratedAt: workbookStats.mtime.toISOString(),
+    sourceFile: path.basename(workbookPath),
+    ...data,
+  };
+
+  const outputDir = path.resolve(cwd, "src/data/generated");
+  await fs.mkdir(outputDir, { recursive: true });
+  await fs.writeFile(path.join(outputDir, "schedule.json"), `${JSON.stringify(payload, null, 2)}\n`, "utf8");
+  console.log(`Generated ${data.days.length} day entries from ${path.basename(workbookPath)}`);
+}
+
+export async function parseScheduleWorkbook(workbook, selectedMonths) {
   const monthsByKey = new Map();
   const columns = columnsBetween(DATE_COLUMN_START, DATE_COLUMN_END);
 
   workbook.worksheets.forEach((worksheet) => {
-    const monthKey = monthKeyFromSheet(worksheet.name);
+    const monthKey = selectedMonths
+      ? selectedMonths.find((key) => matchesUploadSheet(worksheet.name, key))
+      : monthKeyFromSheet(worksheet.name);
     if (!monthKey) return;
+    if (selectedMonths && monthsByKey.has(monthKey)) {
+      throw new Error(`${monthKey}에 해당하는 탭이 두 개 이상입니다.`);
+    }
     monthsByKey.set(monthKey, worksheet);
   });
 
@@ -581,21 +602,19 @@ async function build() {
   days.sort((left, right) => left.date.localeCompare(right.date));
   months.sort((left, right) => left.key.localeCompare(right.key));
 
-  const payload = {
-    generatedAt: workbookStats.mtime.toISOString(),
-    sourceGeneratedAt: workbookStats.mtime.toISOString(),
-    sourceFile: path.basename(workbookPath),
-    months,
-    days,
-  };
-
-  const outputDir = path.resolve(cwd, "src/data/generated");
-  await fs.mkdir(outputDir, { recursive: true });
-  await fs.writeFile(path.join(outputDir, "schedule.json"), `${JSON.stringify(payload, null, 2)}\n`, "utf8");
-  console.log(`Generated ${days.length} day entries from ${path.basename(workbookPath)}`);
+  return { months, days };
 }
 
-build().catch((error) => {
-  console.error(error);
-  process.exitCode = 1;
-});
+function matchesUploadSheet(name, key) {
+  const [year, month] = key.split("-");
+  const match = name.trim().match(/^(?:(\d{2}|\d{4})년\s*)?(\d{1,2})\s*월$/);
+  return Boolean(match && Number(match[2]) === Number(month)
+    && (!match[1] || match[1] === year || match[1] === year.slice(-2)));
+}
+
+if (process.argv[1] && import.meta.url === pathToFileURL(path.resolve(process.argv[1])).href) {
+  build().catch((error) => {
+    console.error(error);
+    process.exitCode = 1;
+  });
+}

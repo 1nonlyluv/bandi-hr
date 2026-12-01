@@ -2008,3 +2008,104 @@ button.metric-card {
     min-width: 860px;
   }
 }
+
+.upload-hero .hero-title {
+  margin-inline: 45px;
+  width: auto;
+}
+
+.upload-empty-state h1 {
+  padding-inline: 45px;
+}
+
+.hero-top > .upload-menu,
+.upload-menu {
+  position: absolute;
+  z-index: 3;
+  top: 8px;
+  right: 12px;
+  display: grid;
+  justify-items: end;
+  max-width: calc(100% - 24px);
+}
+
+.upload-menu-toggle {
+  display: grid;
+  place-items: center;
+  width: 40px;
+  height: 36px;
+}
+
+.upload-menu-toggle span {
+  width: 18px;
+  height: 2px;
+  border-radius: 2px;
+  background: currentColor;
+  box-shadow: 0 -5px currentColor, 0 5px currentColor;
+}
+
+.upload-menu-toggle,
+.upload-menu-panel button,
+.upload-login button {
+  border: 1px solid rgba(49, 53, 60, 0.2);
+  border-radius: 8px;
+  background: var(--paper-base);
+  color: var(--ink);
+  cursor: pointer;
+  font: inherit;
+}
+
+.upload-menu-panel {
+  display: grid;
+  gap: 4px;
+  padding: 4px;
+  border-radius: 10px;
+  background: var(--paper-base);
+  box-shadow: var(--shadow-lg);
+}
+
+.upload-menu-panel button,
+.upload-login button {
+  min-height: 32px;
+  padding: 4px 10px;
+}
+
+.upload-login {
+  max-width: calc(100vw - 32px);
+  border: 1px solid rgba(49, 53, 60, 0.2);
+  border-radius: 12px;
+  background: var(--paper-base);
+  color: var(--ink);
+  text-align: left;
+}
+
+.upload-login::backdrop {
+  background: rgba(0, 0, 0, 0.35);
+}
+
+.upload-login form {
+  display: grid;
+  gap: 8px;
+}
+
+.upload-login input {
+  max-width: 100%;
+  font: inherit;
+}
+
+.upload-login form > div {
+  display: flex;
+  justify-content: flex-end;
+  gap: 8px;
+}
+
+.upload-login p:empty,
+.upload-status:empty {
+  display: none;
+}
+
+.upload-status {
+  margin: 10px 44px 0;
+  font-size: 0.875rem;
+  overflow-wrap: anywhere;
+}
