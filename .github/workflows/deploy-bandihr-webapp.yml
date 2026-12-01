@@ -35,6 +35,7 @@ jobs:
       name: github-pages
       url: ${{ steps.deployment.outputs.page_url }}
     env:
+      VITE_BANDI_HR_UPLOAD_API: ${{ vars.VITE_BANDI_HR_UPLOAD_API }}
       DATA_GO_KR_SERVICE_KEY: ${{ secrets.DATA_GO_KR_SERVICE_KEY }}
     steps:
       - name: Checkout

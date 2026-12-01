@@ -1,10 +1,22 @@
-import { useEffect, useState } from "react";
+import { useEffect, useState, useSyncExternalStore } from "react";
 import rawData from "../data/generated/schedule.json";
 import type { DaySummary, MonthSummary, ScheduleData } from "../types";
 import { loadPublishedViewerOverride, VIEWER_OVERRIDE_STORAGE_KEY, VIEWER_OVERRIDE_UPDATED_EVENT } from "./admin";
 import { parseIsoDate, toIsoDate } from "./date";
 
-const bundledData = rawData as ScheduleData;
+import { getUploadedSchedule, subscribeUploadedSchedule } from "./uploadSchedule";
+
+const bundledData = legacyMonths(rawData as ScheduleData);
+
+function legacyMonths(data: ScheduleData) {
+  return {
+    ...data,
+    months: data.months.filter((month) => month.key < "2027-01"),
+    days: data.days.filter((day) => day.date < "2027-01"),
+  };
+}
+
+const mergedSchedules = new WeakMap<ScheduleData, ScheduleData>();
 
 function toGeneratedTimestamp(value?: string) {
   if (!value) return Number.NEGATIVE_INFINITY;
@@ -32,10 +44,21 @@ function shouldUseOverrideData(overrideData: ScheduleData | null, baseData: Sche
 
 function getActiveData() {
   const overrideData = loadPublishedViewerOverride();
-  if (overrideData && shouldUseOverrideData(overrideData, bundledData)) {
-    return overrideData;
+  const base = overrideData && shouldUseOverrideData(overrideData, bundledData) ? overrideData : bundledData;
+  const uploaded = getUploadedSchedule();
+  if (!uploaded) return base === bundledData ? base : legacyMonths(base);
+  if (base === bundledData) {
+    const cached = mergedSchedules.get(uploaded);
+    if (cached) return cached;
   }
-  return bundledData;
+  const legacy = base === bundledData ? base : legacyMonths(base);
+  const merged = {
+    ...uploaded,
+    months: [...legacy.months, ...uploaded.months],
+    days: [...legacy.days, ...uploaded.days],
+  };
+  if (base === bundledData) mergedSchedules.set(uploaded, merged);
+  return merged;
 }
 
 function getDayMap(data: ScheduleData) {
@@ -44,6 +67,7 @@ function getDayMap(data: ScheduleData) {
 
 export function useScheduleData() {
   const [, setVersion] = useState(0);
+  useSyncExternalStore(subscribeUploadedSchedule, getUploadedSchedule);
 
   useEffect(() => {
     const handleOverrideUpdate = () => {

@@ -3,6 +3,7 @@ import { Link } from "react-router-dom";
 import { HeaderNav } from "../components/HeaderNav";
 import { RosterModal } from "../components/RosterModal";
 import { SummaryCards } from "../components/SummaryCards";
+import { UploadMenu } from "../components/UploadMenu";
 import { formatHeroDate, formatYearLabel, shiftIsoDate } from "../lib/date";
 import type { DaySummary } from "../types";
 
@@ -21,9 +22,15 @@ export function SummaryPage({ day }: Props) {
     return (
       <main className="page-shell summary-shell">
         <HeaderNav hideNav />
-        <section className="empty-state">
-          <h1>데이터 없음</h1>
-          <p>선택한 날짜의 근무표 데이터가 없습니다.</p>
+        <section className="hero">
+          <div className="empty-state upload-empty-state">
+            <UploadMenu />
+            <div>
+              <h1>데이터 없음</h1>
+              <p>선택한 날짜의 근무표 데이터가 없습니다.</p>
+              <Link className="nav-link" to="/calendar">월간 캘린더</Link>
+            </div>
+          </div>
         </section>
       </main>
     );
@@ -37,7 +44,8 @@ export function SummaryPage({ day }: Props) {
       <HeaderNav hideNav />
 
       <section className="hero">
-        <div className="hero-top">
+        <div className="hero-top upload-hero">
+          <UploadMenu />
           <h1 className="hero-title">오늘의 반디 근무표</h1>
           <p className="hero-year">{formatYearLabel(day.date)}</p>
           <div className="hero-date-row">

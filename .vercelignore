@@ -1,0 +1,11 @@
+.env*
+.git
+**/*.xlsx
+bandi_program
+bandi_shuttle
+desktop
+design
+dist
+docs
+src/data/generated
+supabase
