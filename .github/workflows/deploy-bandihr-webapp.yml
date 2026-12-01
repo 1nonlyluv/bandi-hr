@@ -6,7 +6,6 @@ name: Deploy BandiHR Webapp
     branches:
       - main
     paths:
-      - "*.xlsx"
       - "src/**"
       - "scripts/**"
       - "index.html"
@@ -49,6 +48,16 @@ jobs:
 
       - name: Install dependencies
         run: npm ci
+
+      - name: Restore frozen workbook through December v.1
+        env:
+          ARCHIVE_COMMIT: 904b98957c9002e32a3ef955ea5a8629a7034fff
+        run: |
+          git fetch --no-tags --depth=1 origin "$ARCHIVE_COMMIT"
+          archive="$RUNNER_TEMP/bandihr-legacy/26년 근무표.xlsx"
+          mkdir -p "$(dirname "$archive")"
+          git show "$ARCHIVE_COMMIT:26년 근무표.xlsx" > "$archive"
+          echo "BANDI_HR_ARCHIVE_WORKBOOK=$archive" >> "$GITHUB_ENV"
 
       - name: Build schedule data and web app
         run: |
