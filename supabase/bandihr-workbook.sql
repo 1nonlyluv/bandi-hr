@@ -1,11 +1,16 @@
 begin;
 
 create table if not exists public.bandihr_schedule_months (
-  month_key text primary key check (month_key ~ '^20[2-9][0-9]-(0[1-9]|1[0-2])$' and month_key >= '2027-01'),
+  month_key text primary key,
   uploaded_at timestamptz not null,
   revision uuid not null,
   payload jsonb not null
 );
+
+alter table public.bandihr_schedule_months
+  drop constraint if exists bandihr_schedule_months_month_key_check,
+  add constraint bandihr_schedule_months_month_key_check
+    check (month_key ~ '^20[2-9][0-9]-(0[1-9]|1[0-2])$' and month_key >= '2026-12');
 
 create table if not exists public.bandihr_admin_sessions (
   token_hash text primary key,
@@ -60,7 +65,7 @@ declare
   next_month date := (date_trunc('month', kst_day::timestamp) + interval '1 month')::date;
   next_key text := to_char(next_month, 'YYYY-MM');
 begin
-  if kst_day < date '2027-01-01' or not (month_payloads ? current_key)
+  if kst_day < date '2026-12-01' or not (month_payloads ? current_key)
     or exists (
       select 1 from jsonb_object_keys(month_payloads) as months(key)
       where key <> current_key and (key <> next_key or kst_day < next_month - 7)

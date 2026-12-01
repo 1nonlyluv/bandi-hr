@@ -21,7 +21,7 @@ function monthLength(year, month) {
 
 export function uploadMonths(now) {
   const [year, month, day] = kstDate.format(now).split("-").map(Number);
-  if (year < 2027) return [];
+  if (year < 2026 || (year === 2026 && month < 12)) return [];
   const indexes = day > monthLength(year, month) - 7 ? [month - 1, month] : [month - 1];
   return indexes.map((index) => new Date(Date.UTC(year, index, 1)).toISOString().slice(0, 7));
 }
@@ -160,7 +160,7 @@ export function createWorkbookApi({
       if (!session || Date.parse(session.expires_at) <= clock().getTime()) {
         throw new RequestError(401, "관리자 로그인이 필요합니다.");
       }
-      if (!uploadMonths(clock()).length) throw new RequestError(409, "엑셀 업로드는 2027년부터 사용할 수 있습니다.");
+      if (!uploadMonths(clock()).length) throw new RequestError(409, "엑셀 업로드는 2026년 12월부터 사용할 수 있습니다.");
       const contents = await readBody(request, maxWorkbookBytes);
       const receivedAt = clock();
       const eligible = uploadMonths(receivedAt);
