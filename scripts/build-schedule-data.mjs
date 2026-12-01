@@ -592,10 +592,13 @@ export async function parseScheduleWorkbook(workbook, selectedMonths) {
       });
     }
 
+    const title = cellText(worksheet, "B1");
+    const version = title.match(/\bv(?:er(?:sion)?)?\s*\.?\s*(\d+(?:\.\d+)*)\s*$/i)?.[1];
     months.push({
       key: monthKey,
       label: `${year}년 ${month}월`,
       dates: monthDates,
+      version,
     });
   }
 

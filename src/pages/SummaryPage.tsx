@@ -3,8 +3,8 @@ import { Link } from "react-router-dom";
 import { HeaderNav } from "../components/HeaderNav";
 import { RosterModal } from "../components/RosterModal";
 import { SummaryCards } from "../components/SummaryCards";
-import { UploadMenu } from "../components/UploadMenu";
 import { formatHeroDate, formatYearLabel, shiftIsoDate } from "../lib/date";
+import { getMonthFromData, useScheduleData } from "../lib/schedule";
 import type { DaySummary } from "../types";
 
 type Props = {
@@ -14,6 +14,8 @@ type Props = {
 export function SummaryPage({ day }: Props) {
   const [activeModal, setActiveModal] = useState<"work" | "off" | null>(null);
 
+  const schedule = useScheduleData();
+
   useEffect(() => {
     setActiveModal(null);
   }, [day?.date]);
@@ -21,10 +23,9 @@ export function SummaryPage({ day }: Props) {
   if (!day) {
     return (
       <main className="page-shell summary-shell">
-        <HeaderNav hideNav />
+        <HeaderNav hideNav showUploadMenu />
         <section className="hero">
-          <div className="empty-state upload-empty-state">
-            <UploadMenu />
+          <div className="empty-state">
             <div>
               <h1>데이터 없음</h1>
               <p>선택한 날짜의 근무표 데이터가 없습니다.</p>
@@ -36,16 +37,16 @@ export function SummaryPage({ day }: Props) {
     );
   }
 
+  const version = getMonthFromData(schedule, day.date.slice(0, 7))?.version;
   const previousDate = shiftIsoDate(day.date, -1);
   const nextDate = shiftIsoDate(day.date, 1);
 
   return (
     <main className="page-shell summary-shell">
-      <HeaderNav hideNav />
+      <HeaderNav hideNav showUploadMenu />
 
       <section className="hero">
-        <div className="hero-top upload-hero">
-          <UploadMenu />
+        <div className="hero-top">
           <h1 className="hero-title">오늘의 반디 근무표</h1>
           <p className="hero-year">{formatYearLabel(day.date)}</p>
           <div className="hero-date-row">
@@ -62,6 +63,7 @@ export function SummaryPage({ day }: Props) {
               월간 캘린더
             </Link>
           </div>
+          {version && <small className="workbook-version" aria-label={`근무표 버전 ${version}`}>v.{version}</small>}
         </div>
 
         <SummaryCards day={day} onOpenWorkDetails={() => setActiveModal("work")} onOpenOffDetails={() => setActiveModal("off")} />
