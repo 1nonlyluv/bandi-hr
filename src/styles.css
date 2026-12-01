@@ -2009,31 +2009,37 @@ button.metric-card {
   }
 }
 
-.upload-hero .hero-title {
-  margin-inline: 45px;
-  width: auto;
+.site-header-admin {
+  position: relative;
+  z-index: 4;
 }
 
-.upload-empty-state h1 {
-  padding-inline: 45px;
+.site-header-upload {
+  margin-inline-start: auto;
+  min-width: 44px;
+  max-width: 65%;
 }
 
-.hero-top > .upload-menu,
 .upload-menu {
-  position: absolute;
-  z-index: 3;
-  top: 8px;
-  right: 12px;
+  position: relative;
   display: grid;
   justify-items: end;
-  max-width: calc(100% - 24px);
 }
 
 .upload-menu-toggle {
   display: grid;
   place-items: center;
-  width: 40px;
-  height: 36px;
+  width: 44px;
+  height: 44px;
+}
+
+.hero-top > .workbook-version {
+  position: absolute;
+  right: 16px;
+  bottom: 7px;
+  color: var(--ink-soft);
+  font-size: 0.66rem;
+  line-height: 1;
 }
 
 .upload-menu-toggle span {
@@ -2055,7 +2061,16 @@ button.metric-card {
   font: inherit;
 }
 
+.upload-menu-toggle {
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.75);
+}
+
 .upload-menu-panel {
+  position: absolute;
+  right: 0;
+  top: calc(100% + 6px);
+  min-width: max-content;
   display: grid;
   gap: 4px;
   padding: 4px;
@@ -2105,7 +2120,8 @@ button.metric-card {
 }
 
 .upload-status {
-  margin: 10px 44px 0;
+  margin-top: 4px;
+  text-align: right;
   font-size: 0.875rem;
   overflow-wrap: anywhere;
 }

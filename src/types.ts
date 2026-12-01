@@ -46,6 +46,7 @@ export type DaySummary = {
 };
 
 export type MonthSummary = {
+  version?: string;
   key: string;
   label: string;
   dates: string[];

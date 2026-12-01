@@ -12,7 +12,7 @@ async function workbookFor(tabs) {
   const workbook = new Workbook();
   for (const [name, year, month, code, incomplete] of tabs) {
     const sheet = workbook.addWorksheet(name);
-    sheet.getCell("B1").value = "근무표";
+    sheet.getCell("B1").value = month === 1 ? "근무편성표 Ver. 3.2" : "근무편성표";
     sheet.getCell("C6").value = "테스트 직원";
     sheet.getCell("E6").value = "사무원";
     sheet.getCell("G5").value = "요일";
@@ -110,6 +110,9 @@ test("Vercel handler validates authentication, publication scope and month retri
     });
     const january = await (await fetch(`${base}/month?key=2027-01`)).json();
     assert.equal(january.payload.days[0].offCount, 1);
+    assert.equal(january.payload.month.version, "3.2");
+    const february = await (await fetch(`${base}/month?key=2027-02`)).json();
+    assert.equal(february.payload.month.version, undefined);
     now = new Date("2027-02-08T00:00:00Z");
     await publish([["1월", 2027, 1, "D"], ["2월", 2027, 2, "●"]], { applied: ["2027-02"], skipped: [] });
     assert.deepEqual(await (await fetch(`${base}/month?key=2027-01`)).json(), january);
