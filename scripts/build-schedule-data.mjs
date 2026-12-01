@@ -426,7 +426,7 @@ async function build() {
   const cwd = process.cwd();
   await loadEnvFiles(cwd);
 
-  const workbookName = process.argv[2] ?? (await findWorkbookFile(cwd));
+  const workbookName = process.argv[2] ?? process.env.BANDI_HR_ARCHIVE_WORKBOOK ?? (await findWorkbookFile(cwd));
   const workbookPath = path.resolve(cwd, workbookName);
   const workbookStats = await fs.stat(workbookPath);
 

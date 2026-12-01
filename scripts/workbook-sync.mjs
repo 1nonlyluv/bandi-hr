@@ -128,12 +128,6 @@ export async function syncOnce(config) {
 }
 
 if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
-  const watchdog = setTimeout(() => process.exit(1), 8 * 60_000);
-  try {
-    const config = JSON.parse(await fs.readFile(process.argv[2], "utf8"));
-    await syncOnce(config);
-  } catch (error) {
-    console.error(error.message);
-    process.exitCode = 1;
-  } finally { clearTimeout(watchdog); }
+  console.error("Cloud workbook publishing has ended. Upload new workbooks in the web app.");
+  process.exitCode = 1;
 }
