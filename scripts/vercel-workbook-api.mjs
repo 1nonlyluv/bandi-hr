@@ -82,7 +82,7 @@ export function createWorkbookApi({
         apikey: key,
         authorization: `Bearer ${key}`,
         "content-type": "application/json",
-        prefer: "return=minimal",
+        ...(!route.startsWith("rpc/") && { prefer: "return=minimal" }),
       },
       body: body === undefined ? undefined : JSON.stringify(body),
       signal: AbortSignal.timeout(10000),
