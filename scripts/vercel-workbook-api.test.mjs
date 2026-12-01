@@ -26,7 +26,9 @@ async function workbookFor(tabs) {
 }
 
 test("Korean midnight, month-end, leap day and new year boundaries", () => {
-  assert.deepEqual(uploadMonths(new Date("2026-12-31T14:59:59Z")), []);
+  assert.deepEqual(uploadMonths(new Date("2026-11-30T14:59:59Z")), []);
+  assert.deepEqual(uploadMonths(new Date("2026-11-30T15:00:00Z")), ["2026-12"]);
+  assert.deepEqual(uploadMonths(new Date("2026-12-31T14:59:59Z")), ["2026-12", "2027-01"]);
   assert.deepEqual(uploadMonths(new Date("2026-12-31T15:00:00Z")), ["2027-01"]);
   assert.deepEqual(uploadMonths(new Date("2027-01-24T15:00:00Z")), ["2027-01", "2027-02"]);
   assert.deepEqual(uploadMonths(new Date("2027-12-25T00:00:00Z")), ["2027-12", "2028-01"]);
@@ -36,7 +38,7 @@ test("Korean midnight, month-end, leap day and new year boundaries", () => {
 test("Vercel handler validates authentication, publication scope and month retrieval", async () => {
   const months = new Map();
   const sessions = new Map();
-  let now = new Date("2026-12-31T14:59:59Z");
+  let now = new Date("2026-11-30T14:59:59Z");
 
   // Stand in for the PostgREST endpoint while exercising the full Node handler.
   async function fetchRemote(address, options) {
@@ -97,6 +99,8 @@ test("Vercel handler validates authentication, publication scope and month retri
     assert.equal((await post("login", "incorrect")).status, 401);
     assert.equal((await post("upload", "not excel")).status, 401);
     assert.equal((await post("upload", "not excel", await login())).status, 409);
+    now = new Date("2026-12-01T00:00:00Z");
+    await publish([["26년12월", 2026, 12, "D"], ["1월", 2027, 1, "D"]], { applied: ["2026-12"], skipped: [] });
     now = new Date("2027-01-10T00:00:00Z");
     assert.equal((await post("upload", "not excel", await login())).status, 422);
     await publish([["1월", 2027, 1, "D"], ["2월", 2027, 2, "D"]], { applied: ["2027-01"], skipped: [] });
@@ -117,7 +121,7 @@ test("Vercel handler validates authentication, publication scope and month retri
     await publish([["1월", 2027, 1, "D"], ["2월", 2027, 2, "●"]], { applied: ["2027-02"], skipped: [] });
     assert.deepEqual(await (await fetch(`${base}/month?key=2027-01`)).json(), january);
     const index = await (await fetch(`${base}/schedule`)).json();
-    assert.deepEqual(index.map((row) => row.month_key), ["2027-01", "2027-02"]);
+    assert.deepEqual(index.map((row) => row.month_key), ["2026-12", "2027-01", "2027-02"]);
     assert.ok(index.every((row) => row.revision && !row.payload));
     const token = await login();
     assert.equal((await post("logout", undefined, token)).status, 200);

@@ -52,10 +52,11 @@ function getActiveData() {
     if (cached) return cached;
   }
   const legacy = base === bundledData ? base : legacyMonths(base);
+  const uploadedMonths = new Set(uploaded.months.map((month) => month.key));
   const merged = {
     ...uploaded,
-    months: [...legacy.months, ...uploaded.months],
-    days: [...legacy.days, ...uploaded.days],
+    months: [...legacy.months.filter((month) => !uploadedMonths.has(month.key)), ...uploaded.months],
+    days: [...legacy.days.filter((day) => !uploadedMonths.has(day.date.slice(0, 7))), ...uploaded.days],
   };
   if (base === bundledData) mergedSchedules.set(uploaded, merged);
   return merged;
