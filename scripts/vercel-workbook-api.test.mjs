@@ -100,7 +100,11 @@ test("Vercel handler validates authentication, publication scope and month retri
     assert.equal((await post("upload", "not excel")).status, 401);
     assert.equal((await post("upload", "not excel", await login())).status, 409);
     now = new Date("2026-12-01T00:00:00Z");
-    await publish([["26년12월", 2026, 12, "D"], ["1월", 2027, 1, "D"]], { applied: ["2026-12"], skipped: [] });
+    await publish([["26년12월", 2026, 12, "D/▲"], ["1월", 2027, 1, "D"]], { applied: ["2026-12"], skipped: [] });
+    const december = await (await fetch(`${base}/month?key=2026-12`)).json();
+    assert.equal(december.payload.days[0].workEmployees[0].workWeight, 0.5);
+    assert.equal(december.payload.days[0].offEmployees[0].leaveType, "오후연차반차");
+    assert.equal(december.payload.days[0].offCount, 0.5);
     now = new Date("2027-01-10T00:00:00Z");
     assert.equal((await post("upload", "not excel", await login())).status, 422);
     await publish([["1월", 2027, 1, "D"], ["2월", 2027, 2, "D"]], { applied: ["2027-01"], skipped: [] });
@@ -118,7 +122,11 @@ test("Vercel handler validates authentication, publication scope and month retri
     const february = await (await fetch(`${base}/month?key=2027-02`)).json();
     assert.equal(february.payload.month.version, undefined);
     now = new Date("2027-02-08T00:00:00Z");
-    await publish([["1월", 2027, 1, "D"], ["2월", 2027, 2, "●"]], { applied: ["2027-02"], skipped: [] });
+    await publish([["1월", 2027, 1, "D"], ["2월", 2027, 2, "▲/D"]], { applied: ["2027-02"], skipped: [] });
+    const updatedFebruary = await (await fetch(`${base}/month?key=2027-02`)).json();
+    assert.equal(updatedFebruary.payload.days[0].workEmployees[0].workWeight, 0.5);
+    assert.equal(updatedFebruary.payload.days[0].offEmployees[0].leaveType, "오전연차반차");
+    assert.equal(updatedFebruary.payload.days[0].offCount, 0.5);
     assert.deepEqual(await (await fetch(`${base}/month?key=2027-01`)).json(), january);
     const index = await (await fetch(`${base}/schedule`)).json();
     assert.deepEqual(index.map((row) => row.month_key), ["2026-12", "2027-01", "2027-02"]);
