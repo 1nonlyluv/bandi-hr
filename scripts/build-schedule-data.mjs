@@ -162,8 +162,10 @@ function classifyRecord(dateIso, rawCode, fill) {
       return { dutyKind: "OFF", leaveType: "오후반차", workWeight: 0.5, offWeight: 0.5, trainingWeight: 0 };
     case "●D":
       return { dutyKind: "OFF", leaveType: "오전반차", workWeight: 0.5, offWeight: 0.5, trainingWeight: 0 };
+    case "D/▲":
     case "D▲":
       return { dutyKind: "OFF", leaveType: "오후연차반차", workWeight: 0.5, offWeight: 0.5, trainingWeight: 0 };
+    case "▲/D":
     case "▲D":
       return { dutyKind: "OFF", leaveType: "오전연차반차", workWeight: 0.5, offWeight: 0.5, trainingWeight: 0 };
     default:
