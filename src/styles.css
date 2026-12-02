@@ -2125,3 +2125,8 @@ button.metric-card {
   font-size: 0.875rem;
   overflow-wrap: anywhere;
 }
+
+.upload-status.upload-error {
+  color: #8b2528;
+  font-weight: 700;
+}
