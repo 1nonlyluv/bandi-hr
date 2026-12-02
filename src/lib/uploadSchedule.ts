@@ -34,6 +34,7 @@ async function api<T>(route: string, options: RequestInit = {}): Promise<T> {
   const data = await response.json().catch(() => null);
   if (!response.ok || !data) {
     if (response.status === 401 && route !== "login") adminToken = undefined;
+    if (response.status === 413) throw new Error("4 MiB 이하의 .xlsx 파일을 선택해 주세요.");
     throw new Error(data?.error ?? "엑셀 업로드 서버 응답을 확인해 주세요.");
   }
   return data as T;
@@ -97,9 +98,7 @@ export async function publishWorkbook(file: File) {
     headers: { Authorization: `Bearer ${adminToken}` },
     body: file,
   });
-  void (async () => {
-    await refreshInProgress?.catch(() => {});
-    await refreshUploadedSchedule();
-  })().catch(() => {});
-  return result;
+  await refreshInProgress?.catch(() => {});
+  const refreshed = await refreshUploadedSchedule().then(() => true, () => false);
+  return { ...result, refreshed };
 }

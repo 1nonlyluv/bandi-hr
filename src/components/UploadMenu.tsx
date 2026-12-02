@@ -6,6 +6,7 @@ export function UploadMenu() {
   const [admin, setAdmin] = useState(isUploadAdmin);
   const [busy, setBusy] = useState(false);
   const [message, setMessage] = useState("");
+  const [uploadFailed, setUploadFailed] = useState(false);
   const root = useRef<HTMLDivElement>(null);
   const toggle = useRef<HTMLButtonElement>(null);
   const login = useRef<HTMLDialogElement>(null);
@@ -31,13 +32,16 @@ export function UploadMenu() {
     };
   }, [open]);
 
-  async function run(action: () => Promise<void>) {
+  async function run(action: () => Promise<void>, isUpload = false) {
     setBusy(true);
-    setMessage("");
+    setMessage(isUpload ? "엑셀 업로드 중…" : "");
+    setUploadFailed(false);
     try {
       await action();
     } catch (error) {
-      setMessage(error instanceof Error ? error.message : "요청을 처리하지 못했습니다.");
+      const reason = error instanceof Error ? error.message : "요청을 처리하지 못했습니다.";
+      setUploadFailed(isUpload);
+      setMessage(isUpload ? `엑셀 업로드 실패 · ${reason}` : reason);
     } finally {
       setAdmin(isUploadAdmin());
       setBusy(false);
@@ -75,6 +79,7 @@ export function UploadMenu() {
               <button type="button" onClick={() => {
                 setOpen(false);
                 setMessage("");
+                setUploadFailed(false);
                 login.current?.showModal();
                 input.current?.focus();
               }}>관리자 로그인</button>
@@ -95,8 +100,9 @@ export function UploadMenu() {
               const result = await publishWorkbook(file);
               const applied = `${result.applied.join(", ")} 반영 완료`;
               const skipped = result.skipped.length ? ` · ${result.skipped.join(", ")} 탭 없음 또는 입력 미완료` : "";
-              setMessage(applied + skipped);
-            });
+              const refresh = result.refreshed ? "" : " · 화면 갱신에 실패했습니다. 새로고침해 주세요.";
+              setMessage(applied + skipped + refresh);
+            }, true);
           }}
         />
         <dialog ref={login} className="upload-login" aria-label="관리자 로그인" onCancel={(event) => { if (busy) event.preventDefault(); }} onClose={() => {
@@ -122,7 +128,7 @@ export function UploadMenu() {
           </form>
         </dialog>
       </div>
-      <div className="upload-status" role="status">{!login.current?.open ? message : ""}</div>
+      <div className={`upload-status${uploadFailed ? " upload-error" : ""}`} role={uploadFailed ? "alert" : "status"}>{!login.current?.open ? message : ""}</div>
     </>
   );
 }
