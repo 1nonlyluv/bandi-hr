@@ -1,4 +1,5 @@
 import { formatMetric } from "../lib/date";
+import { getRemarkLines } from "../lib/schedule";
 import type { DaySummary } from "../types";
 
 type Props = {
@@ -12,7 +13,7 @@ export function SummaryCards({ day, onOpenWorkDetails, onOpenOffDetails }: Props
   const [primaryWorkValue, secondaryWorkValue] = workValue.includes("(")
     ? [workValue.slice(0, workValue.indexOf("(")), workValue.slice(workValue.indexOf("("))]
     : [workValue, ""];
-  const noteLines = day.remarks ? day.remarks.split("\n") : [];
+  const noteLines = getRemarkLines(day.remarks);
 
   return (
     <div className="metric-grid">
@@ -47,15 +48,11 @@ export function SummaryCards({ day, onOpenWorkDetails, onOpenOffDetails }: Props
       <article className="metric-card metric-note-card accent">
         <div className="metric-label">비고</div>
         <div className="metric-note">
-          {noteLines.length ? (
-            noteLines.map((line, index) => (
+          {noteLines.map((line, index) => (
               <div key={`${line}-${index}`} className={index === 0 || /^(교육|경조|주방 휴무|노동절|설날|추석|삼일절|광복절|개천절|한글날|어린이날|현충일|성탄절)/.test(line) ? "metric-note-head" : "metric-note-line"}>
                 {line}
               </div>
-            ))
-          ) : (
-            "-"
-          )}
+            ))}
         </div>
       </article>
     </div>

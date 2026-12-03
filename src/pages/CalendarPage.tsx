@@ -4,7 +4,7 @@ import { useToday } from "../hooks/useToday";
 import { HeaderNav } from "../components/HeaderNav";
 import { RosterTable } from "../components/RosterTable";
 import { formatDateLabel, formatMetric, formatWeekdayLabel, getWeekdayIndex, isSaturdayIso } from "../lib/date";
-import { getDaysForMonthFromData, getInitialMonthFromData, isValidIsoDateInData, useScheduleData } from "../lib/schedule";
+import { getDaysForMonthFromData, getRemarkLines, getInitialMonthFromData, isValidIsoDateInData, useScheduleData } from "../lib/schedule";
 import type { DaySummary } from "../types";
 
 const WEEKDAY_LABELS = ["일", "월", "화", "수", "목", "금", "토"];
@@ -47,12 +47,7 @@ function getDetailMetrics(day: DaySummary | null) {
 }
 
 function renderNoteLines(note: string) {
-  const lines = note ? note.split("\n").filter(Boolean) : [];
-  if (!lines.length) {
-    return "-";
-  }
-
-  return lines.map((line, index) => (
+  return getRemarkLines(note).map((line, index) => (
     <div key={`${line}-${index}`} className={index === 0 ? "detail-note-head" : "detail-note-line"}>
       {line}
     </div>
@@ -224,7 +219,7 @@ export function CalendarPage() {
                       </span>
                       <span className="day-meta">{day.isSundayClosed ? "센터 휴무" : `근무 ${day.workDisplayText}`}</span>
                       {day.isSundayClosed ? null : <span className="day-meta">{`휴무 ${formatMetric(day.offCount)}`}</span>}
-                      <span className={`day-note ${day.remarks ? "" : "empty"}`}>{day.remarks ? day.remarks.split("\n")[0] : "\u00A0"}</span>
+                      <span className="day-note">{getRemarkLines(day.remarks)[0] ?? "\u00A0"}</span>
                     </button>
                   ) : (
                     <div key={`empty-${index}`} className="day-card day-card-empty" aria-hidden="true" />
