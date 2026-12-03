@@ -16,6 +16,11 @@ async function workbookFor(tabs) {
     sheet.getCell("C6").value = "테스트 직원";
     sheet.getCell("E6").value = "사무원";
     sheet.getCell("G5").value = "요일";
+    sheet.getCell("G28").value = "오전 회의";
+    sheet.getCell("B29").value = "연차/휴무 기준";
+    sheet.getCell("G29").value = "원하는 연차";
+    sheet.getCell("H29").value = "오전반차 08:10~12:40";
+    sheet.getCell("I29").value = "교육";
     const last = new Date(year, month, 0).getDate();
     for (let day = 1; day <= last; day++) {
       sheet.getCell(4, 6 + day).value = day;
@@ -105,6 +110,9 @@ test("Vercel handler validates authentication, publication scope and month retri
     assert.equal(december.payload.days[0].workEmployees[0].workWeight, 0.5);
     assert.equal(december.payload.days[0].offEmployees[0].leaveType, "오후연차반차");
     assert.equal(december.payload.days[0].offCount, 0.5);
+    assert.equal(december.payload.days[0].remarks, "오전 회의");
+    assert.doesNotMatch(december.payload.days[1].remarks, /오전반차/);
+    assert.doesNotMatch(december.payload.days[2].remarks, /교육/);
     now = new Date("2027-01-10T00:00:00Z");
     assert.equal((await post("upload", "not excel", await login())).status, 422);
     await publish([["1월", 2027, 1, "D"], ["2월", 2027, 2, "D"]], { applied: ["2027-01"], skipped: [] });
