@@ -128,6 +128,17 @@ test("Vercel handler validates authentication, publication scope and month retri
     assert.equal(updatedFebruary.payload.days[0].offEmployees[0].leaveType, "오전연차반차");
     assert.equal(updatedFebruary.payload.days[0].offCount, 0.5);
     assert.deepEqual(await (await fetch(`${base}/month?key=2027-01`)).json(), january);
+    for (const [hour, code, leaveType] of [
+      ["01", "●/D", "오전반차"],
+      ["02", "D/●", "오후반차"],
+    ]) {
+      now = new Date(`2027-02-08T${hour}:00:00Z`);
+      await publish([["2월", 2027, 2, code]], { applied: ["2027-02"], skipped: [] });
+      const { payload } = await (await fetch(`${base}/month?key=2027-02`)).json();
+      assert.equal(payload.days[0].workEmployees[0].workWeight, 0.5);
+      assert.equal(payload.days[0].offEmployees[0].offWeight, 0.5);
+      assert.equal(payload.days[0].offEmployees[0].leaveType, leaveType);
+    }
     const index = await (await fetch(`${base}/schedule`)).json();
     assert.deepEqual(index.map((row) => row.month_key), ["2026-12", "2027-01", "2027-02"]);
     assert.ok(index.every((row) => row.revision && !row.payload));
