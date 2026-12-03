@@ -192,11 +192,20 @@ function isRemarkCandidate(value) {
   return true;
 }
 
-function findRemarksRow(worksheet, columns) {
+function lastScheduleRow(worksheet) {
+  for (let row = EMPLOYEE_END + 1; row <= worksheet.rowCount; row += 1) {
+    const hasLegendHeading = ["A", "B", "C", "D", "E", "F"].some((column) =>
+      /^(?:연차\s*[/／]\s*휴무\s*기준|표기\s*기준|범례)(?:\s|[:：]|$)/.test(cellText(worksheet, `${column}${row}`)));
+    if (hasLegendHeading) return row - 1;
+  }
+  return worksheet.rowCount;
+}
+
+function findRemarksRow(worksheet, columns, lastRow) {
   let bestRow = null;
   let bestScore = 0;
 
-  for (let row = EMPLOYEE_END + 1; row <= worksheet.actualRowCount; row += 1) {
+  for (let row = EMPLOYEE_END + 1; row <= lastRow; row += 1) {
     let score = 0;
     for (const column of columns) {
       if (isRemarkCandidate(cellText(worksheet, `${column}${row}`))) {
@@ -212,8 +221,8 @@ function findRemarksRow(worksheet, columns) {
   return bestRow;
 }
 
-function columnHasMarker(worksheet, column, marker) {
-  for (let row = EMPLOYEE_END + 1; row <= Math.min(worksheet.actualRowCount, EMPLOYEE_END + 12); row += 1) {
+function columnHasMarker(worksheet, column, marker, lastRow) {
+  for (let row = EMPLOYEE_END + 1; row <= Math.min(lastRow, EMPLOYEE_END + 12); row += 1) {
     if (normalizeWhitespace(cellText(worksheet, `${column}${row}`)) === marker) {
       return true;
     }
@@ -477,7 +486,8 @@ export async function parseScheduleWorkbook(workbook, selectedMonths) {
       continue;
     }
 
-    const remarksRow = findRemarksRow(worksheet, columns);
+    const lastRow = lastScheduleRow(worksheet);
+    const remarksRow = findRemarksRow(worksheet, columns, lastRow);
     const [year, month] = monthKey.split("-").map(Number);
     const employees = [];
 
@@ -510,8 +520,8 @@ export async function parseScheduleWorkbook(workbook, selectedMonths) {
       const holidayName = holidayMap.get(dateIso) ?? "";
       const manualRemark = remarksRow ? normalizeWhitespace(cellText(worksheet, `${column}${remarksRow}`)) : "";
       const isHoliday = Boolean(holidayName || isKnownHolidayText(manualRemark));
-      const hasEducationMarker = columnHasMarker(worksheet, column, "교육");
-      const hasBereavementMarker = columnHasMarker(worksheet, column, "경조") || columnHasMarker(worksheet, column, "경조사");
+      const hasEducationMarker = columnHasMarker(worksheet, column, "교육", lastRow);
+      const hasBereavementMarker = columnHasMarker(worksheet, column, "경조", lastRow) || columnHasMarker(worksheet, column, "경조사", lastRow);
       monthDates.push(dateIso);
 
       if (isSunday(date)) {
