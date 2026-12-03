@@ -164,3 +164,8 @@ export function isValidIsoDateInData(data: ScheduleData, value?: string) {
 export function isValidIsoDate(value?: string) {
   return isValidIsoDateInData(getActiveData(), value);
 }
+
+
+export function getRemarkLines(remarks: string) {
+  return remarks.split("\n").map((line) => line.trim()).filter((line) => line && line !== "-");
+}
